@@ -2,17 +2,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class OrderProductCard extends StatelessWidget {
-  const OrderProductCard({Key key, this.e}) : super(key: key);
+  OrderProductCard({this.e});
 
-  final DocumentSnapshot e;
+  final DocumentSnapshot? e;
 
   @override
   Widget build(BuildContext context) {
     int total = 0;
-    total += e.data()['price'];
-    total += e.data()['setupTaken'] ? e.data()['setupCost'] : 0;
-    total += e.data()['deliveryTaken'] ? e.data()['deliveryCost'] : 0;
-    total *= e.data()['quantity'];
+    total += e!.data()!['price'] as int;
+    total += e!.data()!['setupTaken'] ? e!.data()!['setupCost'] as int : 0 ;
+    total += e!.data()!['deliveryTaken'] ? e!.data()!['deliveryCost'] as int : 0;
+    total *= e!.data()!['quantity'] as int;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(10.0, 5.0, 10.0, 0.0),
@@ -24,7 +24,7 @@ class OrderProductCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'Product name: ${e.data()['name']}',
+                    'Product name: ${e!.data()!['name']}',
                     style: TextStyle(
                       fontSize: 15.0,
                       fontWeight: FontWeight.bold,
@@ -35,7 +35,7 @@ class OrderProductCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'Price: ৳${e.data()['price'].toString()}',
+                    'Price: ৳${e!.data()!['price'].toString()}',
                     style: TextStyle(
                       fontSize: 15.0,
                       fontWeight: FontWeight.bold,
@@ -46,7 +46,7 @@ class OrderProductCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'Amount ordered: ${e.data()['quantity']}',
+                    'Amount ordered: ${e!.data()!['quantity']}',
                     style: TextStyle(
                       fontSize: 15.0,
                       fontWeight: FontWeight.bold,
@@ -54,11 +54,11 @@ class OrderProductCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (e.data()['deliveryTaken'])
+              if (e!.data()!['deliveryTaken'])
                 Row(
                   children: [
                     Text(
-                      'Delivery taken: ৳${e.data()['deliveryCost'].toString()}',
+                      'Delivery taken: ৳${e!.data()!['deliveryCost'].toString()}',
                       style: TextStyle(
                         fontSize: 15.0,
                         fontWeight: FontWeight.bold,
@@ -66,11 +66,11 @@ class OrderProductCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              if (e.data()['setupTaken'])
+              if (e!.data()!['setupTaken'])
                 Row(
                   children: [
                     Text(
-                      'Setup taken: ৳${e.data()['setupCost'].toString()}',
+                      'Setup taken: ৳${e!.data()!['setupCost'].toString()}',
                       style: TextStyle(
                         fontSize: 15.0,
                         fontWeight: FontWeight.bold,
@@ -82,7 +82,7 @@ class OrderProductCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    'Total bill: ৳${total}',
+                    'Total bill: ৳$total',
                     style: TextStyle(
                       fontSize: 17.0,
                       color: Colors.redAccent,
@@ -97,5 +97,4 @@ class OrderProductCard extends StatelessWidget {
       ),
     );
   }
-
 }

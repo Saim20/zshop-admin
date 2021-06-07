@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
-class OrdersFragment extends StatefulWidget {
+class OrdersPage extends StatefulWidget {
   @override
-  _OrdersFragmentState createState() => _OrdersFragmentState();
+  _OrdersPageState createState() => _OrdersPageState();
 }
 
-class _OrdersFragmentState extends State<OrdersFragment> {
+class _OrdersPageState extends State<OrdersPage> {
   @override
   Widget build(BuildContext context) {
-    Query orders = FirebaseFirestore.instance
-        .collection('orders')
-        .where('status', isNotEqualTo: 'complete');
-
     return StreamBuilder<QuerySnapshot>(
-      stream: orders.snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('orders')
+          .where('status', isNotEqualTo: 'complete')
+          .snapshots(),
       builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
         if (snapshot.hasError) {
           print(snapshot.error);
@@ -23,7 +22,7 @@ class _OrdersFragmentState extends State<OrdersFragment> {
         }
         if (snapshot.connectionState == ConnectionState.active) {
           if (snapshot.hasData) {
-            if (snapshot.data.docs.isNotEmpty) {
+            if (snapshot.data!.docs.isNotEmpty) {
               return Scaffold(
                 appBar: AppBar(
                   title: Padding(
@@ -41,7 +40,7 @@ class _OrdersFragmentState extends State<OrdersFragment> {
                 ),
                 backgroundColor: Colors.grey[100],
                 body: ListView(
-                  children: snapshot.data.docs.map((DocumentSnapshot order) {
+                  children: snapshot.data!.docs.map((DocumentSnapshot order) {
                     return InkWell(
                       onTap: () {
                         Navigator.of(context).pushNamed('/orderpage',
@@ -56,17 +55,17 @@ class _OrdersFragmentState extends State<OrdersFragment> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    order.data()['name'],
+                                    order.data()!['name'],
                                     style: TextStyle(fontSize: 18.0),
                                   ),
-                                  if (order.data()['status'] == 'confirmed')
+                                  if (order.data()!['status'] == 'confirmed')
                                     Text(
                                       ' - Confirmed',
                                       style: TextStyle(
                                           fontSize: 18.0,
                                           color: Colors.redAccent),
                                     ),
-                                  if (order.data()['status'] == 'shipped')
+                                  if (order.data()!['status'] == 'shipped')
                                     Text(
                                       ' - Shipped',
                                       style: TextStyle(
@@ -78,7 +77,7 @@ class _OrdersFragmentState extends State<OrdersFragment> {
                             ),
                             Padding(
                               padding: const EdgeInsets.all(10.0),
-                              child: Text(order.data()['phone']),
+                              child: Text(order.data()!['phone']),
                             ),
                           ],
                         ),

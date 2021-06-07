@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class InitCheckPage extends StatelessWidget {
-  const InitCheckPage({Key key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

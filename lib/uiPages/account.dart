@@ -9,7 +9,7 @@ class AccountPage extends StatefulWidget {
 
 class _AccountPageState extends State<AccountPage> {
   FirebaseAuth authInstance = FirebaseAuth.instance;
-  User user;
+  User? user;
 
   void signOut(bool signOut) {
     FirebaseAuth.instance.signOut();
@@ -20,7 +20,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     user = FirebaseAuth.instance.currentUser;
     return Account(
-      user: user,
+      user: user!,
       signOut: signOut,
     );
   }
@@ -29,8 +29,8 @@ class _AccountPageState extends State<AccountPage> {
 class Account extends StatelessWidget {
   Account({this.user, this.signOut});
 
-  final User user;
-  final ValueChanged<bool> signOut;
+  final User? user;
+  final ValueChanged<bool>? signOut;
 
   @override
   Widget build(BuildContext context) {
@@ -74,14 +74,14 @@ class Account extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(30.0, 30.0, 30.0, 10.0),
             child: Text(
-              user.displayName,
+              user!.displayName!,
               style: TextStyle(fontSize: 35.0, fontWeight: FontWeight.w300),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(30.0, 0.0, 30.0, 10.0),
             child: Text(
-              user.email,
+              user!.email!,
               style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300, color: Colors.grey),
             ),
           ),
@@ -92,7 +92,7 @@ class Account extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(30.0, 0.0, 30.0, 10.0),
             child: ElevatedButton.icon(
                 onPressed: () {
-                  signOut(true);
+                  signOut!(true);
                 },
                 icon: Icon(Icons.logout),
                 label: Text('Logout')),

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:path/path.dart';
 import 'package:carousel_slider/carousel_slider.dart';
@@ -28,10 +29,11 @@ class _AddPageState extends State<AddPage> {
     'Bicylce and Tricycle',
     'Fashion'
   ];
-  var selectedItem;
+  String? selectedItem;
 
   List<Image> _images = [];
   List<File> _imageFiles = [];
+  List<Uint8List> _imageBytes = [];
   List<String> _imageFileUrls = [];
   bool featured = false;
   final nameC = TextEditingController();
@@ -43,23 +45,46 @@ class _AddPageState extends State<AddPage> {
   final dcC = TextEditingController();
 
   Future uploadImagesToFirebase(BuildContext context) async {
-    for (File file in _imageFiles) {
-      String fileName = basename(file.path);
-      var firebaseStorageRef = FirebaseStorage.instance
-          .ref()
-          .child('images')
-          .child('${DateTime.now().toString() + fileName}');
-      try {
-        UploadTask uploadTask = firebaseStorageRef.putFile(file);
-        var taskSnapshot = await uploadTask.whenComplete(() => null);
-        await taskSnapshot.ref.getDownloadURL().then(
-          (value) {
-            _imageFileUrls.add(value);
-          },
-        );
-      } catch (e) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Image upload Failed')));
+    if (kIsWeb) {
+      for (int i = 0; i < _imageFiles.length; i++) {
+        String fileName = basename(_imageFiles.elementAt(i).path);
+        var firebaseStorageRef = FirebaseStorage.instance
+            .refFromURL('gs://zshop-ccbed.appspot.com')
+            .child('images')
+            .child('${DateTime.now().toString() + fileName}');
+        try {
+          UploadTask uploadTask =
+              firebaseStorageRef.putData(_imageBytes.elementAt(i));
+          var taskSnapshot = await uploadTask.whenComplete(() => null);
+          await taskSnapshot.ref.getDownloadURL().then(
+            (value) {
+              _imageFileUrls.add(value);
+            },
+          );
+        } catch (e) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
+        }
+      }
+    } else {
+      for (File file in _imageFiles) {
+        String fileName = basename(file.path);
+        var firebaseStorageRef = FirebaseStorage.instance
+            .refFromURL('gs://zshop-ccbed.appspot.com')
+            .child('images')
+            .child('${DateTime.now().toString() + fileName}');
+        try {
+          UploadTask uploadTask = firebaseStorageRef.putFile(file);
+          var taskSnapshot = await uploadTask.whenComplete(() => null);
+          await taskSnapshot.ref.getDownloadURL().then(
+            (value) {
+              _imageFileUrls.add(value);
+            },
+          );
+        } catch (e) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
+        }
       }
     }
   }
@@ -71,6 +96,7 @@ class _AddPageState extends State<AddPage> {
       'featured': product.featured,
       'description': product.description,
       'price': product.price,
+      'rating': 0.0,
       'offerPrice': product.offerPrice,
       'deliveryCost': product.deliveryCost,
       'setupCost': product.setupCost,
@@ -86,11 +112,16 @@ class _AddPageState extends State<AddPage> {
         ? await picker.getImage(source: ImageSource.gallery)
         : await picker.getImage(source: ImageSource.camera);
 
+    if (kIsWeb) {
+      var bytes = await pickedFile!.readAsBytes();
+      _imageBytes.add(bytes);
+    }
+
     setState(() {
       if (kIsWeb) {
-        _images.add(Image.network(pickedFile.path));
+        _images.add(Image.network(pickedFile!.path));
       } else {
-        _images.add(Image.file(File(pickedFile.path)));
+        _images.add(Image.file(File(pickedFile!.path)));
       }
       _imageFiles.add(File(pickedFile.path));
     });
@@ -132,7 +163,7 @@ class _AddPageState extends State<AddPage> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value == '') {
                     return 'Please enter a name';
                   }
                   return null;
@@ -160,7 +191,7 @@ class _AddPageState extends State<AddPage> {
                 }).toList(),
                 onChanged: (value) {
                   setState(() {
-                    selectedItem = value;
+                    selectedItem = value.toString();
                   });
                 },
                 value: selectedItem,
@@ -174,7 +205,7 @@ class _AddPageState extends State<AddPage> {
                   value: featured,
                   onChanged: (value) {
                     setState(() {
-                      featured = value;
+                      featured = bool.hasEnvironment(value.toString()) ;
                     });
                   },
                 )),
@@ -373,7 +404,7 @@ class _AddPageState extends State<AddPage> {
       floatingActionButton: FloatingActionButton.extended(
         label: Text('Submit'),
         onPressed: () async {
-          if (_formKey.currentState.validate()) {
+          if (_formKey.currentState!.validate()) {
             // Show uploading
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text('Uploading')));
@@ -384,7 +415,7 @@ class _AddPageState extends State<AddPage> {
                 price: int.parse(priceC.text),
                 offerPrice: int.parse(offerPriceC.text),
                 stock: int.parse(stockC.text),
-                category: selectedItem,
+                category: selectedItem!,
                 featured: featured,
                 deliveryCost: int.parse(dcC.text),
                 setupCost: int.parse(scC.text));
@@ -395,7 +426,6 @@ class _AddPageState extends State<AddPage> {
             } else
               product.images = [];
             product.convert();
-            print(product.imageString);
             await uploadProducts(context, product).then((value) {
               // Show successfull upload
               ScaffoldMessenger.of(context).showSnackBar(
@@ -419,7 +449,7 @@ class _AddPageState extends State<AddPage> {
 
   void clearForm() {
     setState(() {
-      _formKey.currentState.reset();
+      _formKey.currentState!.reset();
       nameC.clear();
       descriptionC.clear();
       priceC.clear();

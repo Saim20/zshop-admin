@@ -2,13 +2,14 @@ class Product {
   String name;
   String description;
   String category;
+  String id;
   int price;
   int offerPrice;
   int stock;
   int deliveryCost;
   int setupCost;
   bool featured;
-  List<String> images;
+  List<String>? images;
   String imageString;
 
   Product(
@@ -22,7 +23,8 @@ class Product {
       this.price: 0,
       this.deliveryCost: 0,
       this.setupCost: 0,
-      this.stock: 0});
+      this.stock: 0,
+      this.id:'',});
 
   void convert() {
     if (this.imageString == '')

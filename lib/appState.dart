@@ -1,9 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:zshop_admin/uiPages/searchResult.dart';
 import 'package:zshop_admin/uiPages/account.dart';
 import 'package:zshop_admin/uiPages/add.dart';
 import 'package:zshop_admin/uiPages/home.dart';
 import 'package:zshop_admin/uiPages/initCheck.dart';
+import 'package:zshop_admin/uiPages/menu.dart';
 import 'package:zshop_admin/uiPages/orderPage.dart';
 import 'package:zshop_admin/uiPages/search.dart';
 import 'package:zshop_admin/uiPages/login.dart';
@@ -49,7 +51,9 @@ class _AppState extends State<App> {
         '/': (context) => init ? SplashPage() : InitCheckPage(),
         '/home': (context) => HomePage(),
         '/search': (context) => SearchPage(),
+        '/searchResult': (context) => SearchResultPage(),
         '/add': (context) => AddPage(),
+        '/menu': (context) => MenuPage(),
         '/signin': (context) => LoginPage(),
         '/account': (context) => AccountPage(),
         '/orderpage': (context) => OrderPage(),

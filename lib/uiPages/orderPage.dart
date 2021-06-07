@@ -9,19 +9,19 @@ class OrderPage extends StatefulWidget {
 }
 
 class _OrderPageState extends State<OrderPage> {
-  String localStatus;
+  String? localStatus;
 
   @override
   Widget build(BuildContext context) {
 
     BuildContext thisContext = context;
 
-    DocumentSnapshot order;
+    var order;
     var data =
-        ModalRoute.of(context).settings.arguments as Map<String, dynamic>;
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     order = data['order'];
 
-    if (localStatus == null) localStatus = order.data()['status'];
+    if (localStatus == null) localStatus = order.data()!['status'];
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +60,7 @@ class _OrderPageState extends State<OrderPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'User name: ${order.data()['name']}',
+                            'User name: ${order.data()!['name']}',
                             style: TextStyle(
                               fontSize: 18.0,
                               fontWeight: FontWeight.bold,
@@ -87,7 +87,7 @@ class _OrderPageState extends State<OrderPage> {
                         ],
                       ),
                       Text(
-                        'Phone number: ${order.data()['phone']}',
+                        'Phone number: ${order.data()!['phone']}',
                         style: TextStyle(
                           fontSize: 18.0,
                           fontWeight: FontWeight.bold,
@@ -95,14 +95,14 @@ class _OrderPageState extends State<OrderPage> {
                       ),
                       // Shows the e-mail address of user
                       Text(
-                        'E-mail: ${order.data()['email']}',
+                        'E-mail: ${order.data()!['email']}',
                         style: TextStyle(
                           fontSize: 18.0,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        'Address: ${order.data()['address']}',
+                        'Address: ${order.data()!['address']}',
                         style: TextStyle(
                           fontSize: 18.0,
                           fontWeight: FontWeight.bold,
@@ -123,7 +123,7 @@ class _OrderPageState extends State<OrderPage> {
                   ),
                 ),
                 Column(
-                  children: snapshot.data.docs
+                  children: snapshot.data!.docs
                       .map((e) => OrderProductCard(
                             e: e,
                           ))
@@ -150,7 +150,7 @@ class _OrderPageState extends State<OrderPage> {
                                         }).then((value) {
                                           Navigator.of(context).pop();
                                         });
-                                        for (var doc in snapshot.data.docs) {
+                                        for (var doc in snapshot.data!.docs) {
                                           updateStock(doc);
                                         }
                                         setState(() {
@@ -255,7 +255,7 @@ class _OrderPageState extends State<OrderPage> {
                                       });
                                     });
                                     if (localStatus != 'placed') {
-                                      for (var doc in snapshot.data.docs) {
+                                      for (var doc in snapshot.data!.docs) {
                                         updateStockDelete(doc);
                                       }
                                     }
@@ -304,27 +304,27 @@ class _OrderPageState extends State<OrderPage> {
     );
   }
 
-  void updateStock(QueryDocumentSnapshot doc) async {
+  void updateStock(doc) async {
     String id = doc.data()['id'];
     int stockPrev = await FirebaseFirestore.instance
         .collection('products')
         .doc(id)
         .get()
-        .then((value) => value.data()['stock']);
-    int stockPres = stockPrev - doc.data()['quantity'];
+        .then((value) => value.data()!['stock']);
+    int stockPres = int.parse( (stockPrev - doc.data()!['quantity']).toString());
     FirebaseFirestore.instance.collection('products').doc(id).update({
       'stock': stockPres,
     });
   }
 
-  void updateStockDelete(QueryDocumentSnapshot doc) async {
-    String id = doc.data()['id'];
+  void updateStockDelete(doc) async {
+    String id = doc.data()!['id'];
     int stockPrev = await FirebaseFirestore.instance
         .collection('products')
         .doc(id)
         .get()
-        .then((value) => value.data()['stock']);
-    int stockPres = stockPrev + doc.data()['quantity'];
+        .then((value) => value.data()!['stock']);
+    int stockPres = int.parse((stockPrev + doc.data()!['quantity']).toString()) ;
     FirebaseFirestore.instance.collection('products').doc(id).update({
       'stock': stockPres,
     });
