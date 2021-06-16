@@ -28,8 +28,8 @@ class ProductCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        Navigator.of(context).pushNamed('/editProduct',
-            arguments: {'product': product, 'cart': false});
+        Navigator.of(context).pushNamed('/editproduct',
+            arguments: {'product': product});
       },
       splashColor: accountColor,
       focusColor: accentColor,

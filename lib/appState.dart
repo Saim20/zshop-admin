@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:zshop_admin/uiPages/allOrders.dart';
+import 'package:zshop_admin/uiPages/edit.dart';
 import 'package:zshop_admin/uiPages/searchResult.dart';
 import 'package:zshop_admin/uiPages/account.dart';
 import 'package:zshop_admin/uiPages/add.dart';
@@ -58,6 +59,7 @@ class _AppState extends State<App> {
         '/account': (context) => AccountPage(),
         '/orderpage': (context) => OrderPage(),
         '/allorders': (context) => AllOrdersPage(),
+        '/editproduct': (context) => EditPage(),
       },
     );
   }

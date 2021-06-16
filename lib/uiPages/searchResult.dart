@@ -19,6 +19,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
   int min = 0;
   int max = 0;
   bool onceFlag = false;
+  bool allFlag = false;
 
   setSortValue(value) {
     setState(() {
@@ -49,6 +50,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
     var data =
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     String name = data['term'];
+    allFlag = name == 'All';
 
     FirebaseFirestore firestore = FirebaseFirestore.instance;
 
@@ -107,14 +109,18 @@ class _SearchResultPageState extends State<SearchResultPage> {
                 if (snapshot.hasData) {
                   if (snapshot.data!.docs.isNotEmpty) {
                     List<QueryDocumentSnapshot> docs = [];
-                    for (var each in snapshot.data!.docs) {
-                      if (each
-                          .data()['name']
-                          .toString()
-                          .toUpperCase()
-                          .contains(name.toUpperCase())) {
-                        docs.add(each);
+                    if (!allFlag) {
+                      for (var each in snapshot.data!.docs) {
+                        if (each
+                            .data()['name']
+                            .toString()
+                            .toUpperCase()
+                            .contains(name.toUpperCase())) {
+                          docs.add(each);
+                        }
                       }
+                    } else {
+                      docs = snapshot.data!.docs;
                     }
 
                     if (docs.isNotEmpty) {

@@ -42,49 +42,19 @@ class _SearchPageState extends State<SearchPage> {
     return Container(
       height: MediaQuery.of(context).size.height,
       width: MediaQuery.of(context).size.width,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 200.0,
-            height: 50.0,
-            child: ElevatedButton(
-              onPressed: () {},
-              child: Text(
-                'By name',
-                style: TextStyle(fontSize: 25.0),
-              ),
-            ),
+      child: Center(
+        child: TextButton.icon(
+          onPressed: () {
+            Navigator.pushNamed(context, '/searchResult', arguments: {
+              'term': 'All',
+            });
+          },
+          icon: Icon(Icons.circle),
+          label: Text(
+            'All Products',
+            style: TextStyle(fontSize: 25.0),
           ),
-          SizedBox(
-            height: 10.0,
-          ),
-          SizedBox(
-            width: 200.0,
-            height: 50.0,
-            child: ElevatedButton(
-              onPressed: () {},
-              child: Text(
-                'By price',
-                style: TextStyle(fontSize: 25.0),
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 10.0,
-          ),
-          SizedBox(
-            width: 200.0,
-            height: 50.0,
-            child: ElevatedButton(
-              onPressed: () {},
-              child: Text(
-                'By Category',
-                style: TextStyle(fontSize: 25.0),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
