@@ -13,7 +13,6 @@ class _OrderPageState extends State<OrderPage> {
 
   @override
   Widget build(BuildContext context) {
-
     BuildContext thisContext = context;
 
     var order;
@@ -78,11 +77,17 @@ class _OrderPageState extends State<OrderPage> {
                               style: TextStyle(
                                   fontSize: 18.0, color: Colors.blueAccent),
                             ),
+                          if (localStatus == 'canceled')
+                            Text(
+                              ' - Canceled',
+                              style: TextStyle(
+                                  fontSize: 18.0, color: Colors.purple),
+                            ),
                           if (localStatus == 'complete')
                             Text(
                               ' - Complete',
                               style: TextStyle(
-                                  fontSize: 18.0, color: Colors.blueAccent),
+                                  fontSize: 18.0, color: Colors.green),
                             ),
                         ],
                       ),
@@ -103,6 +108,34 @@ class _OrderPageState extends State<OrderPage> {
                       ),
                       Text(
                         'Address: ${order.data()!['address']}',
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Payment Method: ${order.data()!['paymentMethod']}',
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Payment status: ${order.data()!['paymentStatus']}',
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Transaction ID: ${order.data()!['transactionId']}',
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Payment Time: ${order.data()!['paymentTime']}',
                         style: TextStyle(
                           fontSize: 18.0,
                           fontWeight: FontWeight.bold,
@@ -243,13 +276,15 @@ class _OrderPageState extends State<OrderPage> {
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text('Delete order'),
+                              title: Text('Cancel order'),
                               content: Text('Are you sure?'),
                               actions: [
                                 TextButton(
                                   onPressed: () async {
                                     setState(() {
-                                      order.reference.delete().then((value) {
+                                      order.reference.update(
+                                          {'status': 'canceled'}).then((value) {
+                                        localStatus = 'canceled';
                                         Navigator.of(context).pop();
                                         Navigator.of(thisContext).pop();
                                       });
@@ -273,7 +308,7 @@ class _OrderPageState extends State<OrderPage> {
                             barrierDismissible: true,
                           );
                         },
-                        child: Text('Delete'),
+                        child: Text('Cancel'),
                         style: ButtonStyle(
                           backgroundColor:
                               MaterialStateProperty.all(Colors.redAccent),
@@ -311,7 +346,7 @@ class _OrderPageState extends State<OrderPage> {
         .doc(id)
         .get()
         .then((value) => value.data()!['stock']);
-    int stockPres = int.parse( (stockPrev - doc.data()!['quantity']).toString());
+    int stockPres = int.parse((stockPrev - doc.data()!['quantity']).toString());
     FirebaseFirestore.instance.collection('products').doc(id).update({
       'stock': stockPres,
     });
@@ -324,7 +359,7 @@ class _OrderPageState extends State<OrderPage> {
         .doc(id)
         .get()
         .then((value) => value.data()!['stock']);
-    int stockPres = int.parse((stockPrev + doc.data()!['quantity']).toString()) ;
+    int stockPres = int.parse((stockPrev + doc.data()!['quantity']).toString());
     FirebaseFirestore.instance.collection('products').doc(id).update({
       'stock': stockPres,
     });

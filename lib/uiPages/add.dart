@@ -325,7 +325,7 @@ class _AddPageState extends State<AddPage> {
                 },
               ),
             ),
-            if (_images != null || _images.isNotEmpty)
+            if (_images.isNotEmpty)
               Container(
                   height: 200.0,
                   child: CarouselSlider(
@@ -421,7 +421,7 @@ class _AddPageState extends State<AddPage> {
                 setupCost: int.parse(scC.text));
 
             await uploadImagesToFirebase(context);
-            if (_imageFileUrls != null) {
+            if (_imageFileUrls.isNotEmpty) {
               product.images = _imageFileUrls;
             } else
               product.images = [];

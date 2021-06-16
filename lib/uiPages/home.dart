@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zshop_admin/data/data.dart';
-import 'package:zshop_admin/uiPages/menu.dart';
 import 'package:zshop_admin/uiPages/orders.dart';
 
 class HomePage extends StatefulWidget {
@@ -30,12 +29,12 @@ class _HomePageState extends State<HomePage> {
           ),
           actions: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(0.0, 15.0, 20.0, 0.0),
+              padding: const EdgeInsets.fromLTRB(0.0, 15.0, 0.0, 0.0),
               child: IconButton(
                   icon: Hero(
                     tag: 'menuHero',
                     child: Icon(
-                      Icons.menu,
+                      menuIcon,
                       color: menuColor,
                       size: 30.0,
                     ),
@@ -45,12 +44,28 @@ class _HomePageState extends State<HomePage> {
                   }),
             ),
             Padding(
+              padding: const EdgeInsets.fromLTRB(0.0, 15.0, 0.0, 0.0),
+              child: IconButton(
+                  tooltip: 'Orders',
+                  icon: Hero(
+                    tag: 'orderHero',
+                    child: Icon(
+                      orderIcon,
+                      color: orderColor,
+                      size: 30.0,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pushNamed('/allorders');
+                  }),
+            ),
+            Padding(
               padding: const EdgeInsets.fromLTRB(0.0, 15.0, 20.0, 0.0),
               child: IconButton(
                   icon: Hero(
                     tag: 'accountHero',
                     child: Icon(
-                      Icons.account_circle,
+                      accountIcon,
                       color: accountColor,
                       size: 30.0,
                     ),
