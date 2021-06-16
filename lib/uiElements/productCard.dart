@@ -12,24 +12,25 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Product product;
 
-      product = Product(
-        id: prod.id,
-        name: prod.data()['name'],
-        description: prod.data()['description'],
-        category: prod.data()['category'],
-        price: prod.data()['price'],
-        offerPrice: prod.data()['offerPrice'],
-        stock: prod.data()['stock'],
-        deliveryCost: prod.data()['deliveryCost'],
-        setupCost: prod.data()['setupCost'],
-        imageString: prod.data()['images'],
-      );
-      product.convert();
+    product = Product(
+      id: prod.id,
+      name: prod.data()['name'],
+      description: prod.data()['description'],
+      category: prod.data()['category'],
+      featured: prod.data()['featured'],
+      price: prod.data()['price'],
+      offerPrice: prod.data()['offerPrice'],
+      stock: prod.data()['stock'],
+      deliveryCost: prod.data()['deliveryCost'],
+      setupCost: prod.data()['setupCost'],
+      imageString: prod.data()['images'],
+    );
+    product.convert();
 
     return InkWell(
       onTap: () {
-        Navigator.of(context).pushNamed('/editproduct',
-            arguments: {'product': product});
+        Navigator.of(context)
+            .pushNamed('/editproduct', arguments: {'product': product});
       },
       splashColor: accountColor,
       focusColor: accentColor,
@@ -118,7 +119,6 @@ class ProductCard extends StatelessWidget {
                                           fontWeight: FontWeight.bold),
                                     ),
                                   ),
-
                                 ],
                               ),
                               width: 70.0,

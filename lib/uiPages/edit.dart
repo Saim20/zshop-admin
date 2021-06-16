@@ -17,6 +17,8 @@ class EditPage extends StatefulWidget {
 
 class _EditPageState extends State<EditPage> {
   final _formKey = GlobalKey<FormState>();
+  bool hasChanged = false;
+  bool onceFlag = false;
   static const Categories = [
     'Electronics',
     'Food',
@@ -31,10 +33,6 @@ class _EditPageState extends State<EditPage> {
   ];
   String? selectedItem;
 
-  List<Image> _images = [];
-  List<File> _imageFiles = [];
-  List<Uint8List> _imageBytes = [];
-  List<String> _imageFileUrls = [];
   bool featured = false;
   final nameC = TextEditingController();
   final descriptionC = TextEditingController();
@@ -44,91 +42,41 @@ class _EditPageState extends State<EditPage> {
   final scC = TextEditingController();
   final dcC = TextEditingController();
 
-  Future uploadImagesToFirebase(BuildContext context) async {
-    if (kIsWeb) {
-      for (int i = 0; i < _imageFiles.length; i++) {
-        String fileName = basename(_imageFiles.elementAt(i).path);
-        var firebaseStorageRef = FirebaseStorage.instance
-            .refFromURL('gs://zshop-ccbed.appspot.com')
-            .child('images')
-            .child('${DateTime.now().toString() + fileName}');
-        try {
-          UploadTask uploadTask =
-              firebaseStorageRef.putData(_imageBytes.elementAt(i));
-          var taskSnapshot = await uploadTask.whenComplete(() => null);
-          await taskSnapshot.ref.getDownloadURL().then(
-            (value) {
-              _imageFileUrls.add(value);
-            },
-          );
-        } catch (e) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
-        }
-      }
-    } else {
-      for (File file in _imageFiles) {
-        String fileName = basename(file.path);
-        var firebaseStorageRef = FirebaseStorage.instance
-            .refFromURL('gs://zshop-ccbed.appspot.com')
-            .child('images')
-            .child('${DateTime.now().toString() + fileName}');
-        try {
-          UploadTask uploadTask = firebaseStorageRef.putFile(file);
-          var taskSnapshot = await uploadTask.whenComplete(() => null);
-          await taskSnapshot.ref.getDownloadURL().then(
-            (value) {
-              _imageFileUrls.add(value);
-            },
-          );
-        } catch (e) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Image upload Failed')));
-        }
-      }
-    }
-  }
-
   var productsReference = FirebaseFirestore.instance.collection('products');
-  Future uploadProducts(BuildContext context, Product product) async {
+  Future updateProducts(BuildContext context, Product product) async {
     return productsReference.add({
       'name': product.name,
       'featured': product.featured,
       'description': product.description,
       'price': product.price,
-      'rating': 0.0,
       'offerPrice': product.offerPrice,
       'deliveryCost': product.deliveryCost,
       'setupCost': product.setupCost,
       'stock': product.stock,
-      'images': product.imageString,
       'category': product.category,
-    });
-  }
-
-  final picker = ImagePicker();
-  Future getImage(bool fromGallery) async {
-    final pickedFile = fromGallery
-        ? await picker.getImage(source: ImageSource.gallery)
-        : await picker.getImage(source: ImageSource.camera);
-
-    if (kIsWeb) {
-      var bytes = await pickedFile!.readAsBytes();
-      _imageBytes.add(bytes);
-    }
-
-    setState(() {
-      if (kIsWeb) {
-        _images.add(Image.network(pickedFile!.path));
-      } else {
-        _images.add(Image.file(File(pickedFile!.path)));
-      }
-      _imageFiles.add(File(pickedFile.path));
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    var data;
+    Product product;
+    if (!onceFlag) {
+      data = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+      product = data['product'];
+      featured = product.featured;
+      print(product.featured);
+      nameC.text = product.name;
+      descriptionC.text = product.description;
+      priceC.text = product.price.toString();
+      offerPriceC.text = product.offerPrice.toString();
+      stockC.text = product.stock.toString();
+      scC.text = product.setupCost.toString();
+      dcC.text = product.deliveryCost.toString();
+      selectedItem = product.category;
+      onceFlag = true;
+    }
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(70.0),
@@ -325,95 +273,16 @@ class _EditPageState extends State<EditPage> {
                 },
               ),
             ),
-            if (_images.isNotEmpty)
-              Container(
-                height: 200.0,
-                child: CarouselSlider(
-                  options: CarouselOptions(
-                    height: 400.0,
-                    enableInfiniteScroll: false,
-                    enlargeCenterPage: true,
-                  ),
-                  items: _images.map(
-                    (i) {
-                      return Builder(
-                        builder: (BuildContext context) {
-                          return Container(
-                            width: MediaQuery.of(context).size.width,
-                            margin: EdgeInsets.symmetric(horizontal: 5.0),
-                            decoration: BoxDecoration(color: Colors.blue),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                Image(
-                                  image: i.image,
-                                  fit: BoxFit.cover,
-                                ),
-                                Container(
-                                  margin: EdgeInsets.all(70.0),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(100.0),
-                                    color: Colors.white,
-                                  ),
-                                  child: IconButton(
-                                    icon: Icon(
-                                      Icons.remove,
-                                      color: Colors.red[300],
-                                    ),
-                                    onPressed: () {
-                                      setState(
-                                        () {
-                                          _images.remove(i);
-                                        },
-                                      );
-                                    },
-                                  ),
-                                )
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ).toList(),
-                ),
-              ),
-            Container(
-              width: 80.0,
-              color: Colors.grey[200],
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: TextButton.icon(
-                        onPressed: () {
-                          getImage(false);
-                        },
-                        icon: Icon(Icons.camera),
-                        label: Text('Add a photo')),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: TextButton.icon(
-                        onPressed: () {
-                          getImage(true);
-                        },
-                        icon: Icon(Icons.image),
-                        label: Text('Add a photo')),
-                  ),
-                ],
-              ),
-            )
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        label: Text('Submit'),
+        label: Text('Update'),
         onPressed: () async {
           if (_formKey.currentState!.validate()) {
             // Show uploading
             ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text('Uploading')));
+                .showSnackBar(SnackBar(content: Text('Updating')));
 
             var product = Product(
                 name: nameC.text,
@@ -426,24 +295,15 @@ class _EditPageState extends State<EditPage> {
                 deliveryCost: int.parse(dcC.text),
                 setupCost: int.parse(scC.text));
 
-            await uploadImagesToFirebase(context);
-            if (_imageFileUrls.isNotEmpty) {
-              product.images = _imageFileUrls;
-            } else
-              product.images = [];
-            product.convert();
-            await uploadProducts(context, product).then((value) {
+            await updateProducts(context, product).then((value) {
               // Show successfull upload
               ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Uploaded Successfully')));
-
-              // Clear the form
-              clearForm();
+                  SnackBar(content: Text('Updated Successfully')));
             }).catchError((error) {
               // Show upload failure
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text(
-                'Upload Failed',
+                'Update Failed',
                 style: TextStyle(color: Colors.red),
               )));
             });
@@ -453,21 +313,7 @@ class _EditPageState extends State<EditPage> {
     );
   }
 
-  void clearForm() {
-    setState(() {
-      _formKey.currentState!.reset();
-      nameC.clear();
-      descriptionC.clear();
-      priceC.clear();
-      offerPriceC.clear();
-      stockC.clear();
-      scC.clear();
-      dcC.clear();
-      selectedItem = null;
-      featured = false;
-      _images = [];
-      _imageFileUrls = [];
-      _imageFiles = [];
-    });
+  checkChanged() {
+    //TODO Implement
   }
 }
