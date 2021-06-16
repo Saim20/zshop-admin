@@ -205,7 +205,7 @@ class _AddPageState extends State<AddPage> {
                   value: featured,
                   onChanged: (value) {
                     setState(() {
-                      featured = bool.hasEnvironment(value.toString()) ;
+                      featured = value!;
                     });
                   },
                 )),
@@ -327,51 +327,57 @@ class _AddPageState extends State<AddPage> {
             ),
             if (_images.isNotEmpty)
               Container(
-                  height: 200.0,
-                  child: CarouselSlider(
-                    options: CarouselOptions(
-                      height: 400.0,
-                      enableInfiniteScroll: false,
-                      enlargeCenterPage: true,
-                    ),
-                    items: _images.map((i) {
+                height: 200.0,
+                child: CarouselSlider(
+                  options: CarouselOptions(
+                    height: 400.0,
+                    enableInfiniteScroll: false,
+                    enlargeCenterPage: true,
+                  ),
+                  items: _images.map(
+                    (i) {
                       return Builder(
                         builder: (BuildContext context) {
                           return Container(
-                              width: MediaQuery.of(context).size.width,
-                              margin: EdgeInsets.symmetric(horizontal: 5.0),
-                              decoration: BoxDecoration(color: Colors.blue),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image(
-                                    image: i.image,
-                                    fit: BoxFit.cover,
+                            width: MediaQuery.of(context).size.width,
+                            margin: EdgeInsets.symmetric(horizontal: 5.0),
+                            decoration: BoxDecoration(color: Colors.blue),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image(
+                                  image: i.image,
+                                  fit: BoxFit.cover,
+                                ),
+                                Container(
+                                  margin: EdgeInsets.all(70.0),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(100.0),
+                                    color: Colors.white,
                                   ),
-                                  Container(
-                                    margin: EdgeInsets.all(70.0),
-                                    decoration: BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.circular(100.0),
-                                      color: Colors.white,
+                                  child: IconButton(
+                                    icon: Icon(
+                                      Icons.remove,
+                                      color: Colors.red[300],
                                     ),
-                                    child: IconButton(
-                                        icon: Icon(
-                                          Icons.remove,
-                                          color: Colors.red[300],
-                                        ),
-                                        onPressed: () {
-                                          setState(() {
-                                            _images.remove(i);
-                                          });
-                                        }),
-                                  )
-                                ],
-                              ));
+                                    onPressed: () {
+                                      setState(
+                                        () {
+                                          _images.remove(i);
+                                        },
+                                      );
+                                    },
+                                  ),
+                                )
+                              ],
+                            ),
+                          );
                         },
                       );
-                    }).toList(),
-                  )),
+                    },
+                  ).toList(),
+                ),
+              ),
             Container(
               width: 80.0,
               color: Colors.grey[200],

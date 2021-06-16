@@ -92,13 +92,13 @@ class _AllOrdersPageState extends State<AllOrdersPage> {
                                               fontSize: 18.0,
                                               color: Colors.redAccent),
                                         ),
-                                      if (order.data()!['status'] == 'placed')
-                                        Text(
-                                          ' - Placed',
-                                          style: TextStyle(
-                                              fontSize: 18.0,
-                                              color: Colors.orange),
-                                        ),
+                                      // if (order.data()!['status'] == 'placed')
+                                      //   Text(
+                                      //     ' - Placed',
+                                      //     style: TextStyle(
+                                      //         fontSize: 18.0,
+                                      //         color: Colors.orange),
+                                      //   ),
                                       if (order.data()!['status'] == 'canceled')
                                         Text(
                                           ' - Canceled',
