@@ -19,6 +19,9 @@ class _EditPageState extends State<EditPage> {
   final _formKey = GlobalKey<FormState>();
   bool hasChanged = false;
   bool onceFlag = false;
+
+  Product? product;
+
   static const Categories = [
     'Electronics',
     'Food',
@@ -73,19 +76,18 @@ class _EditPageState extends State<EditPage> {
   @override
   Widget build(BuildContext context) {
     var data;
-    Product product;
     if (!onceFlag) {
       data = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       product = data['product'];
-      featured = product.featured;
-      nameC.text = product.name;
-      descriptionC.text = product.description;
-      priceC.text = product.price.toString();
-      offerPriceC.text = product.offerPrice.toString();
-      stockC.text = product.stock.toString();
-      scC.text = product.setupCost.toString();
-      dcC.text = product.deliveryCost.toString();
-      selectedItem = product.category;
+      featured = product!.featured;
+      nameC.text = product!.name;
+      descriptionC.text = product!.description;
+      priceC.text = product!.price.toString();
+      offerPriceC.text = product!.offerPrice.toString();
+      stockC.text = product!.stock.toString();
+      scC.text = product!.setupCost.toString();
+      dcC.text = product!.deliveryCost.toString();
+      selectedItem = product!.category;
       onceFlag = true;
     }
 
@@ -107,6 +109,7 @@ class _EditPageState extends State<EditPage> {
           ),
         ),
       ),
+      backgroundColor: Colors.grey[100],
       body: Form(
         key: _formKey,
         child: ListView(
@@ -116,6 +119,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: nameC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.name,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
@@ -150,6 +156,7 @@ class _EditPageState extends State<EditPage> {
                   );
                 }).toList(),
                 onChanged: (value) {
+                  checkChanged();
                   setState(() {
                     selectedItem = value.toString();
                   });
@@ -174,6 +181,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: priceC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
@@ -193,6 +203,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: offerPriceC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
@@ -212,6 +225,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: scC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
@@ -231,6 +247,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: dcC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
@@ -250,6 +269,9 @@ class _EditPageState extends State<EditPage> {
               padding: const EdgeInsets.fromLTRB(20.0, 5.0, 20.0, 5.0),
               child: TextFormField(
                 controller: stockC,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: 'Stock',
@@ -271,6 +293,9 @@ class _EditPageState extends State<EditPage> {
                 controller: descriptionC,
                 maxLength: 2000,
                 maxLines: 20,
+                onChanged: (value) {
+                  checkChanged();
+                },
                 keyboardType: TextInputType.text,
                 decoration: InputDecoration(
                   labelText: 'Description',
@@ -288,33 +313,71 @@ class _EditPageState extends State<EditPage> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        label: Text('Update'),
-        onPressed: () async {
-          if (_formKey.currentState!.validate()) {
-            // Show uploading
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text('Updating')));
+      floatingActionButton: hasChanged
+          ? FloatingActionButton.extended(
+              label: Text('Update'),
+              onPressed: () async {
+                if (_formKey.currentState!.validate()) {
+                  // Show uploading
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text('Updating')));
 
-            var product = Product(
-                name: nameC.text,
-                description: descriptionC.text,
-                price: int.parse(priceC.text),
-                offerPrice: int.parse(offerPriceC.text),
-                stock: int.parse(stockC.text),
-                category: selectedItem!,
-                featured: featured,
-                deliveryCost: int.parse(dcC.text),
-                setupCost: int.parse(scC.text));
+                  product!.name = nameC.text;
+                  product!.description = descriptionC.text;
+                  product!.price = int.parse(priceC.text);
+                  product!.offerPrice = int.parse(offerPriceC.text);
+                  product!.stock = int.parse(stockC.text);
+                  product!.category = selectedItem!;
+                  product!.featured = featured;
+                  product!.deliveryCost = int.parse(dcC.text);
+                  product!.setupCost = int.parse(scC.text);
 
-            await updateProducts(context, product);
-          }
-        },
-      ),
+                  await updateProducts(context, product!);
+                }
+              },
+            )
+          : null,
     );
   }
 
   checkChanged() {
-    //TODO Implement
+    bool change = false;
+    if (product!.name != nameC.text) {
+      change = true;
+    }
+    if (product!.description != descriptionC.text) {
+      change = true;
+    }
+    if (product!.price != int.parse(priceC.text)) {
+      change = true;
+    }
+    if (product!.offerPrice != int.parse(offerPriceC.text)) {
+      change = true;
+    }
+    if (product!.stock != int.parse(stockC.text)) {
+      change = true;
+    }
+    if (product!.category != selectedItem!) {
+      change = true;
+    }
+    if (product!.featured != featured) {
+      change = true;
+    }
+    if (product!.deliveryCost != int.parse(dcC.text)) {
+      change = true;
+    }
+    if (product!.setupCost != int.parse(scC.text)) {
+      change = true;
+    }
+
+    if (change && hasChanged != true) {
+      setState(() {
+        hasChanged = true;
+      });
+    } else if (!change && hasChanged == true) {
+      setState(() {
+        hasChanged = false;
+      });
+    }
   }
 }
