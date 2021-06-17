@@ -42,9 +42,11 @@ class _EditPageState extends State<EditPage> {
   final scC = TextEditingController();
   final dcC = TextEditingController();
 
-  var productsReference = FirebaseFirestore.instance.collection('products');
   Future updateProducts(BuildContext context, Product product) async {
-    return productsReference.add({
+    return FirebaseFirestore.instance
+        .collection('products')
+        .doc(product.id)
+        .update({
       'name': product.name,
       'featured': product.featured,
       'description': product.description,
@@ -54,6 +56,17 @@ class _EditPageState extends State<EditPage> {
       'setupCost': product.setupCost,
       'stock': product.stock,
       'category': product.category,
+    }).then((value) {
+      // Show successfull upload
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Updated Successfully')));
+    }).catchError((error) {
+      // Show upload failure
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(
+        'Update Failed',
+        style: TextStyle(color: Colors.red),
+      )));
     });
   }
 
@@ -65,7 +78,6 @@ class _EditPageState extends State<EditPage> {
       data = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
       product = data['product'];
       featured = product.featured;
-      print(product.featured);
       nameC.text = product.name;
       descriptionC.text = product.description;
       priceC.text = product.price.toString();
@@ -295,18 +307,7 @@ class _EditPageState extends State<EditPage> {
                 deliveryCost: int.parse(dcC.text),
                 setupCost: int.parse(scC.text));
 
-            await updateProducts(context, product).then((value) {
-              // Show successfull upload
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Updated Successfully')));
-            }).catchError((error) {
-              // Show upload failure
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(
-                'Update Failed',
-                style: TextStyle(color: Colors.red),
-              )));
-            });
+            await updateProducts(context, product);
           }
         },
       ),
