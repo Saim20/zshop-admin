@@ -8,7 +8,7 @@ class InitCheckPage extends StatelessWidget {
         body: SafeArea(
           child: Center(
             child: Image.asset(
-              'assets/images/zshop_logo.png',
+              'assets/images/logo.png',
               height: 100.0,
             ),
           ),

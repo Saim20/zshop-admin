@@ -49,9 +49,9 @@ class _AddPageState extends State<AddPage> {
       for (int i = 0; i < _imageFiles.length; i++) {
         String fileName = basename(_imageFiles.elementAt(i).path);
         var firebaseStorageRef = FirebaseStorage.instance
-            .refFromURL('gs://zshop-ccbed.appspot.com')
+            .ref()
             .child('images')
-            .child('${DateTime.now().toString() + fileName}');
+            .child('$fileName');
         try {
           UploadTask uploadTask =
               firebaseStorageRef.putData(_imageBytes.elementAt(i));
@@ -70,9 +70,9 @@ class _AddPageState extends State<AddPage> {
       for (File file in _imageFiles) {
         String fileName = basename(file.path);
         var firebaseStorageRef = FirebaseStorage.instance
-            .refFromURL('gs://zshop-ccbed.appspot.com')
+            .ref()
             .child('images')
-            .child('${DateTime.now().toString() + fileName}');
+            .child('$fileName');
         try {
           UploadTask uploadTask = firebaseStorageRef.putFile(file);
           var taskSnapshot = await uploadTask.whenComplete(() => null);

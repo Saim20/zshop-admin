@@ -155,20 +155,20 @@ class _SearchResultPageState extends State<SearchResultPage> {
                           ],
                         ),
                       );
-                    } else
-                      return Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.remove_shopping_cart,
-                              color: accentColor,
-                              size: 50.0,
-                            ),
-                          ],
-                        ),
-                      );
-                  }
+                    }
+                  } else
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.remove_shopping_cart,
+                            color: accentColor,
+                            size: 50.0,
+                          ),
+                        ],
+                      ),
+                    );
                 }
               }
               return Column(

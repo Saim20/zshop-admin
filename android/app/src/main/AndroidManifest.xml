@@ -2,7 +2,7 @@
     package="com.zayan.zshop_admin">
    <application
         android:label="Zshop Admin"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"
