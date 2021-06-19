@@ -12,6 +12,7 @@ import 'package:zshop_admin/uiPages/orderPage.dart';
 import 'package:zshop_admin/uiPages/search.dart';
 import 'package:zshop_admin/uiPages/login.dart';
 import 'package:zshop_admin/uiPages/splash.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 class App extends StatefulWidget {
   @override
@@ -26,6 +27,7 @@ class _AppState extends State<App> {
     try {
       // Wait for Firebase to initialize and set `_initialized` state to true
       await Firebase.initializeApp();
+      await FirebaseAppCheck.instance.activate();
       setState(() {
         init = true;
       });

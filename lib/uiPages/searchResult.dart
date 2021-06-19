@@ -45,6 +45,10 @@ class _SearchResultPageState extends State<SearchResultPage> {
     });
   }
 
+  void deletedSuccessfully() {
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     var data =
@@ -148,6 +152,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
                             Column(
                               children: docs.map((e) {
                                 return ProductCard(
+                                  deleteSuccess: deletedSuccessfully,
                                   prod: e,
                                 );
                               }).toList(),

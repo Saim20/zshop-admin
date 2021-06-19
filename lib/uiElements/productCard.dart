@@ -5,8 +5,9 @@ import 'package:zshop_admin/data/data.dart';
 import 'package:zshop_admin/services/product.dart';
 
 class ProductCard extends StatefulWidget {
-  ProductCard({required this.prod});
+  ProductCard({required this.prod, required this.deleteSuccess});
 
+  final Function deleteSuccess;
   final QueryDocumentSnapshot prod;
 
   @override
@@ -14,10 +15,6 @@ class ProductCard extends StatefulWidget {
 }
 
 class _ProductCardState extends State<ProductCard> {
-  deletedSuccessfully() {
-    setState(() {});
-  }
-
   @override
   Widget build(BuildContext context) {
     Product product;
@@ -140,7 +137,7 @@ class _ProductCardState extends State<ProductCard> {
                                   .collection('products')
                                   .doc(product.id)
                                   .delete();
-                              deletedSuccessfully();
+                              widget.deleteSuccess();
                               if (product.images!.isNotEmpty) {
                                 for (var image in product.images!) {
                                   await FirebaseStorage.instance
