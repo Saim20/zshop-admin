@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:zshop_admin/uiPages/allOrders.dart';
 import 'package:zshop_admin/uiPages/edit.dart';
@@ -27,7 +28,7 @@ class _AppState extends State<App> {
     try {
       // Wait for Firebase to initialize and set `_initialized` state to true
       await Firebase.initializeApp();
-      await FirebaseAppCheck.instance.activate();
+      if (!kIsWeb) await FirebaseAppCheck.instance.activate();
       setState(() {
         init = true;
       });

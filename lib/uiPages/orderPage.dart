@@ -270,50 +270,52 @@ class _OrderPageState extends State<OrderPage> {
                               );
                             },
                             child: Text('Complete')),
-                      // Order delete button
-                      ElevatedButton(
-                        onPressed: () async {
-                          showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text('Cancel order'),
-                              content: Text('Are you sure?'),
-                              actions: [
-                                TextButton(
-                                  onPressed: () async {
-                                    setState(() {
-                                      order.reference.update(
-                                          {'status': 'canceled'}).then((value) {
-                                        localStatus = 'canceled';
-                                        Navigator.of(context).pop();
-                                        Navigator.of(thisContext).pop();
+                      if (! (localStatus == 'complete' ||
+                          localStatus == 'canceled'))
+                        ElevatedButton(
+                          onPressed: () async {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text('Cancel order'),
+                                content: Text('Are you sure?'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () async {
+                                      setState(() {
+                                        order.reference.update({
+                                          'status': 'canceled'
+                                        }).then((value) {
+                                          localStatus = 'canceled';
+                                          Navigator.of(context).pop();
+                                          Navigator.of(thisContext).pop();
+                                        });
                                       });
-                                    });
-                                    if (localStatus != 'placed') {
-                                      for (var doc in snapshot.data!.docs) {
-                                        updateStockDelete(doc);
+                                      if (localStatus != 'placed') {
+                                        for (var doc in snapshot.data!.docs) {
+                                          updateStockDelete(doc);
+                                        }
                                       }
-                                    }
-                                  },
-                                  child: Text('Yes'),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: Text('No'),
-                                ),
-                              ],
-                            ),
-                            barrierDismissible: true,
-                          );
-                        },
-                        child: Text('Cancel'),
-                        style: ButtonStyle(
-                          backgroundColor:
-                              MaterialStateProperty.all(Colors.redAccent),
+                                    },
+                                    child: Text('Yes'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: Text('No'),
+                                  ),
+                                ],
+                              ),
+                              barrierDismissible: true,
+                            );
+                          },
+                          child: Text('Cancel'),
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.all(Colors.redAccent),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 )
